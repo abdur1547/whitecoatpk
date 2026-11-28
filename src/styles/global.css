@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  /* Strict Dark Blue & White Palette */
+  --color-navy-950: #040d1a;
+  --color-navy-900: #071730;
+  --color-navy-800: #0c2347;
+  --color-navy-700: #133366;
+  --color-navy-600: #1a4485;
+  --color-white: #ffffff;
+
+  --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-white);
+    color: var(--color-navy-900);
+  }
+
+  body {
+    background-color: var(--color-white);
+    color: var(--color-navy-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-navy-900);
+    color: var(--color-white);
+  }
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "c7b3a91e-4d28-4f5a-9b1e-100000000001",
+    "code": "WC-APEX-37",
+    "slug": "apex-37-tailored-white-coat",
+    "title": "Apex 37\" Tailored White Coat",
+    "description": "Structured full-length clinical white coat crafted from breathable 240 GSM NeoSHIELD cotton-twill with notched lapels, reinforced stethoscope pocket, and bar-tacked seams.",
+    "sizes": ["S", "M", "L", "XL"],
+    "price": 5400,
+    "sale": {
+      "enabled": false,
+      "price": 4800,
+      "label": "Sale"
+    },
+    "pictures": [
+      "/images/products/apex-1.jpg",
+      "/images/products/apex-2.jpg",
+      "/images/products/apex-3.jpg",
+      "/images/products/apex-4.jpg"
+    ],
+    "variants": [
+      {
+        "id": "c7b3a91e-4d28-4f5a-9b1e-100000000101",
+        "code": "WC-APEX-37-CLN",
+        "name": "Classic Cotton-Twill",
+        "price": 5400,
+        "sale": {
+          "enabled": true,
+          "price": 4800,
+          "label": "Sale"
+        },
+        "sizes": ["S", "M", "L", "XL"],
+        "pictures": [
+          "/images/products/apex-1.jpg",
+          "/images/products/apex-2.jpg",
+          "/images/products/apex-3.jpg",
+          "/images/products/apex-4.jpg"
+        ]
+      },
+      {
+        "id": "c7b3a91e-4d28-4f5a-9b1e-100000000102",
+        "code": "WC-APEX-37-FLS",
+        "name": "Fluid-Shield Finish",
+        "price": 6200,
+        "sale": {
+          "enabled": true,
+          "price": 5500,
+          "label": "Sale"
+        },
+        "sizes": ["M", "L", "XL"],
+        "pictures": [
+          "/images/products/apex-3.jpg",
+          "/images/products/apex-4.jpg",
+          "/images/products/apex-1.jpg",
+          "/images/products/apex-2.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d8e4b02f-5e39-4a6b-8c2f-200000000002",
+    "code": "WC-NOVA-35",
+    "slug": "nova-35-clinical-white-coat",
+    "title": "Nova 35\" Clinical White Coat",
+    "description": "Modern contoured 35-inch medical coat featuring deep utility pockets, smooth front drape, concealed snap placket, and easy-care wrinkle resistance for long clinical shifts.",
+    "sizes": ["S", "M", "L", "XL"],
+    "price": 4500,
+    "sale": null,
+    "pictures": [
+      "/images/products/nova-1.jpg",
+      "/images/products/nova-2.jpg",
+      "/images/products/nova-3.jpg",
+      "/images/products/nova-4.jpg"
+    ],
+    "variants": []
+  }
+]
