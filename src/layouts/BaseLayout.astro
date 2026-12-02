@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -25,59 +27,12 @@ const {
     <title>{title}</title>
   </head>
   <body class="min-h-screen flex flex-col bg-white text-navy-900">
-    <!-- Minimal Top Bar: whitecoat text on left side only -->
-    <header
-      id="site-header"
-      data-transparent={transparentHeader ? 'true' : 'false'}
-      class={`z-40 transition-colors duration-300 ${
-        transparentHeader
-          ? 'fixed inset-x-0 top-0 bg-transparent text-white border-b border-transparent'
-          : 'sticky top-0 bg-navy-900 text-white border-b border-white/15'
-      }`}
-    >
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-start">
-        <a
-          href="/"
-          class="text-lg sm:text-xl font-bold tracking-[0.22em] transition-opacity hover:opacity-80"
-        >
-          White Coat PK
-        </a>
-      </div>
-    </header>
+    <SiteHeader transparent={transparentHeader} />
 
     <main class="flex-1">
       <slot />
     </main>
 
-    <!-- Minimal Dark Blue Footer -->
-    <footer class="bg-navy-950 text-white border-t border-white/15">
-      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <p class="font-bold text-sm tracking-[0.22em] uppercase">whitecoat</p>
-          <p class="text-xs text-white/70 mt-1.5">
-            Tailored Medical White Coats &bull; Cash on Delivery
-          </p>
-        </div>
-        <div class="flex items-center gap-6 text-xs font-medium tracking-wide text-white/80">
-          <a href="/#products" class="hover:text-white transition-colors">Shop</a>
-          <a href="/cart" class="hover:text-white transition-colors">Cart &amp; Checkout</a>
-        </div>
-      </div>
-    </footer>
-
-    <script>
-      const header = document.getElementById('site-header');
-      if (header?.dataset.transparent === 'true') {
-        const onScroll = () => {
-          const scrolled = window.scrollY > 36;
-          header.classList.toggle('bg-navy-900', scrolled);
-          header.classList.toggle('border-white/15', scrolled);
-          header.classList.toggle('bg-transparent', !scrolled);
-          header.classList.toggle('border-transparent', !scrolled);
-        };
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-      }
-    </script>
+    <SiteFooter />
   </body>
 </html>

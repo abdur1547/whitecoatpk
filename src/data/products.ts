@@ -32,8 +32,8 @@ export interface CoatProduct {
 }
 
 export const HERO_MEDIA = {
-  desktopImage: '/images/hero/hero-desktop.jpg',
-  mobileImage: '/images/hero/hero-mobile.jpg',
+  desktopImage: '/images/hero/hero-desktop.png',
+  mobileImage: '/images/hero/hero-mobile.png',
   alt: 'Medical professionals wearing tailored clinical apparel',
 };
 
@@ -91,6 +91,4 @@ export function resolveProductPricing(
   return getEffectivePricing(basePrice, activeSale);
 }
 
-export function formatPKR(amount: number): string {
-  return `Rs. ${amount.toLocaleString('en-PK')}`;
-}
+export { formatPKR } from '../lib/format';

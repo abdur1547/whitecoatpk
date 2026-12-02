@@ -1,0 +1,59 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  /** Small grey text after the label, e.g. "(Optional)". */
+  hint?: string;
+  type?: string;
+  required?: boolean;
+  autocomplete?: string;
+  placeholder?: string;
+  /** Render a <textarea> with this many rows instead of an <input>. */
+  rows?: number;
+}
+
+const {
+  id,
+  name,
+  label,
+  hint,
+  type = 'text',
+  required = false,
+  autocomplete,
+  placeholder,
+  rows,
+} = Astro.props;
+
+const fieldClass =
+  'w-full rounded-xl border border-navy-900/25 bg-white px-4 py-2.5 text-sm text-navy-900 placeholder:text-navy-900/40 focus:outline-none focus:ring-2 focus:ring-navy-900 focus:border-navy-900';
+---
+
+<div>
+  <label for={id} class="block text-xs font-bold uppercase tracking-wider text-navy-900 mb-1.5">
+    {label}
+    {required && <span aria-hidden="true">*</span>}
+    {hint && <span class="font-normal normal-case text-navy-900/60">{hint}</span>}
+  </label>
+  {rows ? (
+    <textarea
+      id={id}
+      name={name}
+      rows={rows}
+      required={required}
+      autocomplete={autocomplete}
+      placeholder={placeholder}
+      class={fieldClass}
+    ></textarea>
+  ) : (
+    <input
+      id={id}
+      name={name}
+      type={type}
+      required={required}
+      autocomplete={autocomplete}
+      placeholder={placeholder}
+      class={fieldClass}
+    />
+  )}
+</div>

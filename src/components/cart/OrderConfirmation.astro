@@ -1,0 +1,59 @@
+---
+const infoBoxClass = 'p-4 rounded-xl bg-navy-900/[0.04] border border-navy-900/10';
+const infoLabelClass = 'text-xs uppercase tracking-wider text-navy-900/60 font-semibold';
+---
+
+<!-- Order Confirmation (filled in and shown by the cart page script) -->
+<div
+  id="order-confirmation"
+  class="hidden max-w-2xl mx-auto rounded-2xl border border-navy-900/20 bg-white overflow-hidden shadow-sm"
+>
+  <div class="bg-navy-900 text-white p-6 sm:p-8">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-navy-900 text-xs font-bold uppercase tracking-wider mb-3">
+      Order Placed &bull; Cash on Delivery
+    </div>
+    <h2 class="text-2xl font-bold text-white">Thank you! Your order has been placed.</h2>
+    <p class="text-sm text-white/80 mt-1">
+      We have received your Cash on Delivery order and will prepare it for dispatch shortly.
+    </p>
+  </div>
+
+  <div class="p-6 sm:p-8 space-y-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div class={infoBoxClass}>
+        <p class={infoLabelClass}>Order Reference</p>
+        <p class="font-bold text-navy-900 mt-1" id="confirm-order-id"></p>
+      </div>
+      <div class={infoBoxClass}>
+        <p class={infoLabelClass}>Payment Method</p>
+        <p class="font-bold text-navy-900 mt-1">Cash on Delivery (COD)</p>
+      </div>
+      <div class={infoBoxClass}>
+        <p class={infoLabelClass}>Customer</p>
+        <p class="font-bold text-navy-900 mt-1" id="confirm-customer"></p>
+      </div>
+      <div class={infoBoxClass}>
+        <p class={infoLabelClass}>Delivery Address</p>
+        <p class="font-medium text-navy-900 mt-1" id="confirm-address"></p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-navy-900/15 p-4 space-y-3">
+      <p class="text-xs font-bold uppercase tracking-wider text-navy-900/70">Items Purchased</p>
+      <div id="confirm-items" class="space-y-2 text-sm"></div>
+      <div class="pt-3 border-t border-navy-900/15 flex items-center justify-between font-bold text-navy-900">
+        <span>Total Payable on Delivery</span>
+        <span id="confirm-total"></span>
+      </div>
+    </div>
+
+    <div class="pt-2">
+      <a
+        href="/#products"
+        class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-navy-900 text-white text-sm font-semibold hover:bg-navy-700 transition-colors"
+      >
+        Continue Shopping
+      </a>
+    </div>
+  </div>
+</div>

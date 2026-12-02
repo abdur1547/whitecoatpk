@@ -1,0 +1,39 @@
+---
+import type { CoatProduct } from '../../data/products';
+import ProductCard from '../product/ProductCard.astro';
+
+interface Props {
+  products: CoatProduct[];
+}
+
+const { products } = Astro.props;
+const isSingleProduct = products.length === 1;
+---
+
+<!-- Products Showcase (driven by src/data/products.json) -->
+<section id="products" class="max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-24">
+  <div
+    class={`flex flex-col gap-4 pb-8 lg:pb-10 ${
+      isSingleProduct ? 'items-center text-center' : 'sm:flex-row sm:items-end justify-between'
+    }`}
+  >
+    <div>
+      <p class="text-[12px] font-medium uppercase tracking-[0.18em] text-navy-700">
+        Signature Collection
+      </p>
+      <h2 class="text-[32px] lg:text-[44px] leading-[1.1] font-normal tracking-[0.2px] text-navy-900 mt-1">
+        Medical White Coats
+      </h2>
+    </div>
+  </div>
+
+  <div
+    class={
+      isSingleProduct
+        ? 'grid grid-cols-1 max-w-lg mx-auto gap-8'
+        : 'grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8'
+    }
+  >
+    {products.map((product) => <ProductCard product={product} />)}
+  </div>
+</section>

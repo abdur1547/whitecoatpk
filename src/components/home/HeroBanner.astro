@@ -1,0 +1,57 @@
+---
+import { HERO_MEDIA } from '../../data/products';
+---
+
+<!-- Full-Bleed Hero Banner -->
+<section class="relative flex min-h-[100dvh] w-full flex-col justify-end overflow-hidden bg-navy-950 pb-14 text-center lg:pb-16 lg:text-left">
+  <!-- Mobile Hero Image -->
+  <div class="absolute inset-0 h-full w-full lg:hidden">
+    <img
+      src={HERO_MEDIA.mobileImage}
+      alt={HERO_MEDIA.alt}
+      loading="eager"
+      fetchpriority="high"
+      class="h-full w-full object-cover object-center"
+    />
+  </div>
+
+  <!-- Desktop Hero Image -->
+  <div class="absolute inset-0 hidden h-full w-full lg:block">
+    <img
+      src={HERO_MEDIA.desktopImage}
+      alt={HERO_MEDIA.alt}
+      loading="eager"
+      fetchpriority="high"
+      class="h-full w-full object-cover object-center"
+    />
+  </div>
+
+  <!-- Subtle Dark Blue Gradient Scrim -->
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-900/25 to-navy-950/35"></div>
+
+  <!-- Hero Content (aligned to top bar's max-w-7xl container) -->
+  <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="mx-auto flex w-full max-w-md flex-col gap-7 lg:mx-0 lg:max-w-2xl lg:gap-9">
+      <div class="flex flex-col gap-2 text-white">
+        <p class="text-[16px] leading-[1.2] tracking-[0.2px] font-light text-white lg:text-[20px]">
+          Clinical Collection
+        </p>
+        <h1 class="text-[46px] leading-[1.08] tracking-[0.2px] font-normal text-white lg:text-[60px] lg:leading-[1.08]">
+          Wear Your Ambition
+        </h1>
+        <p class="text-[22px] font-light text-white/95 lg:text-[28px]">
+          Tailored for Precision &amp; Comfort
+        </p>
+      </div>
+
+      <div class="flex items-center justify-center lg:justify-start">
+        <a
+          href="#products"
+          class="inline-flex h-11 items-center justify-center rounded-[50px] border border-transparent bg-white/85 px-8 py-2 text-[14px] font-medium tracking-[0.2px] whitespace-nowrap text-navy-900 backdrop-blur-[8px] transition-colors duration-300 hover:border-white hover:bg-transparent hover:text-white"
+        >
+          Shop
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

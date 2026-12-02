@@ -16,9 +16,7 @@ export interface CartItem {
 const STORAGE_KEY = 'whitecoatpk_cart_v2';
 export const CART_UPDATED_EVENT = 'whitecoat:cart-updated';
 
-export function formatPKR(amount: number): string {
-  return `Rs. ${amount.toLocaleString('en-PK')}`;
-}
+export { formatPKR } from './format';
 
 function getItemKey(item: Pick<CartItem, 'id' | 'code' | 'variantId' | 'size'>): string {
   return `${item.id}::${item.variantId || ''}::${item.code}::${item.size}`;

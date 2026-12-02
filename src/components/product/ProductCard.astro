@@ -1,0 +1,138 @@
+---
+import {
+  getProductHref,
+  resolveProductPricing,
+  type CoatProduct,
+} from '../../data/products';
+import ProductImageCarousel from './ProductImageCarousel.astro';
+import SizeSelector from './SizeSelector.astro';
+import SaleBadge from '../ui/SaleBadge.astro';
+import PriceTag from '../ui/PriceTag.astro';
+
+interface Props {
+  product: CoatProduct;
+}
+
+const { product } = Astro.props;
+const defaultVariant = product.variants?.[0];
+const pricing = resolveProductPricing(product, defaultVariant);
+const pictures = product.pictures.filter(Boolean);
+const primaryImg = pictures[0] || '';
+const href = getProductHref(product);
+const defaultCode = defaultVariant?.code || product.code;
+const variantCount = product.variants?.length ?? 0;
+---
+
+<article
+  data-product-card
+  data-product-id={product.id}
+  class="product-card relative flex w-full flex-col gap-4"
+>
+  <ProductImageCarousel title={product.title} pictures={pictures} href={href}>
+    <!-- Top Badges -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
+      {pricing.isOnSale ? <SaleBadge label={pricing.saleLabel} /> : <span />}
+
+      <span class="inline-flex h-6 items-center rounded-full bg-white/90 px-2.5 text-[10px] font-medium tracking-[0.2px] text-navy-900 backdrop-blur-sm">
+        {product.code}
+      </span>
+    </div>
+  </ProductImageCarousel>
+
+  <!-- Card Info & Quick Add Controls -->
+  <div class="flex flex-col gap-3 px-0.5">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <a
+          href={href}
+          class="text-[16px] leading-snug font-medium tracking-[0.2px] text-navy-900 hover:underline underline-offset-4"
+        >
+          {product.title}
+        </a>
+        {variantCount > 0 && (
+          <p class="text-[12px] text-navy-900/60 mt-0.5">
+            {variantCount} variant options available
+          </p>
+        )}
+      </div>
+
+      <div class="text-right whitespace-nowrap">
+        <PriceTag
+          effectivePrice={pricing.effectivePrice}
+          originalPrice={pricing.originalPrice}
+          isOnSale={pricing.isOnSale}
+        />
+      </div>
+    </div>
+
+    <p class="text-[13px] leading-relaxed text-navy-900/75 line-clamp-2">
+      {product.description}
+    </p>
+
+    <!-- Size Swatches + Add to Cart / Details -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <SizeSelector sizes={product.sizes} label={`Size for ${product.title}`} />
+
+      <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <a
+          href={href}
+          class="inline-flex h-10 items-center justify-center rounded-full border border-navy-900/25 px-4 text-[12px] font-medium tracking-[0.2px] text-navy-900 transition-colors hover:border-navy-900"
+        >
+          Details
+        </a>
+        <button
+          type="button"
+          class="add-to-cart-btn inline-flex h-10 items-center justify-center rounded-full bg-navy-900 px-5 text-[13px] font-medium tracking-[0.2px] text-white transition-colors hover:bg-navy-700 cursor-pointer"
+          data-id={product.id}
+          data-code={defaultCode}
+          data-title={product.title}
+          data-variant-id={defaultVariant?.id || ''}
+          data-variant-name={defaultVariant?.name || ''}
+          data-price={pricing.effectivePrice}
+          data-original-price={pricing.isOnSale ? pricing.originalPrice : ''}
+          data-image={primaryImg}
+        >
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { addToCart } from '../../lib/cart';
+
+  document.querySelectorAll<HTMLElement>('[data-product-card]').forEach((card) => {
+    if (card.dataset.initialized === 'true') return;
+    card.dataset.initialized = 'true';
+
+    const addBtn = card.querySelector<HTMLButtonElement>('.add-to-cart-btn');
+    addBtn?.addEventListener('click', () => {
+      const activeSizeBtn = card.querySelector<HTMLButtonElement>('.size-btn[aria-pressed="true"]');
+      const size = activeSizeBtn?.dataset.size || 'M';
+      const originalPriceRaw = addBtn.dataset.originalPrice;
+
+      addToCart(
+        {
+          id: addBtn.dataset.id || '',
+          code: addBtn.dataset.code || '',
+          title: addBtn.dataset.title || 'White Coat',
+          variantId: addBtn.dataset.variantId || undefined,
+          variantName: addBtn.dataset.variantName || undefined,
+          size,
+          price: Number(addBtn.dataset.price || 0),
+          originalPrice: originalPriceRaw ? Number(originalPriceRaw) : undefined,
+          image: addBtn.dataset.image || undefined,
+        },
+        1
+      );
+
+      addBtn.textContent = `Added (${size}) ✓`;
+      addBtn.classList.add('bg-navy-700');
+      window.setTimeout(() => {
+        addBtn.textContent = 'Add to Cart';
+        addBtn.classList.remove('bg-navy-700');
+      }, 1200);
+    });
+  });
+</script>

@@ -1,0 +1,54 @@
+---
+/**
+ * Compact size swatches for product cards. The parent card script reads the
+ * selected size from `.size-btn[aria-pressed="true"]`.
+ */
+interface Props {
+  sizes: string[];
+  label: string;
+}
+
+const { sizes, label } = Astro.props;
+// Default to the 2nd size (usually "M"), or the only size if there is just one.
+const defaultIdx = sizes.length === 1 ? 0 : 1;
+---
+
+<div class="flex items-center gap-1.5" role="radiogroup" aria-label={label} data-size-selector>
+  {sizes.map((size, idx) => (
+    <button
+      type="button"
+      data-size={size}
+      aria-pressed={idx === defaultIdx ? 'true' : 'false'}
+      class={`size-btn w-9 h-9 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+        idx === defaultIdx
+          ? 'bg-navy-900 text-white border-navy-900'
+          : 'bg-white text-navy-900 border-navy-900/20 hover:border-navy-900'
+      }`}
+    >
+      {size}
+    </button>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-size-selector]').forEach((group) => {
+    if (group.dataset.initialized === 'true') return;
+    group.dataset.initialized = 'true';
+
+    const sizeBtns = group.querySelectorAll<HTMLButtonElement>('.size-btn');
+    sizeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sizeBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('bg-navy-900', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('border-navy-900', active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-navy-900', !active);
+          b.classList.toggle('border-navy-900/20', !active);
+        });
+      });
+    });
+  });
+</script>

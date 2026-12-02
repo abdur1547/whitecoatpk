@@ -1,0 +1,86 @@
+---
+import FormField from '../ui/FormField.astro';
+---
+
+<form
+  id="cod-order-form"
+  class="rounded-2xl border border-navy-900/20 bg-white overflow-hidden shadow-sm"
+  novalidate
+>
+  <div class="bg-navy-900 text-white px-6 py-5">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold">Delivery &amp; Order Details</h2>
+      <span class="px-2.5 py-1 rounded bg-white text-navy-900 text-[11px] font-bold uppercase tracking-wider">
+        COD Only
+      </span>
+    </div>
+    <p class="text-xs text-white/75 mt-1">
+      Pay in cash when your medical coat arrives at your doorstep.
+    </p>
+  </div>
+
+  <div class="p-6 space-y-5">
+    <!-- Order Breakdown (lines filled in by the cart page script) -->
+    <div class="rounded-xl bg-navy-900/[0.04] border border-navy-900/10 p-4 space-y-2.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-navy-900/70">Order Breakdown</p>
+      <div id="summary-lines" class="space-y-1.5 text-sm text-navy-900"></div>
+      <div class="pt-2.5 border-t border-navy-900/15 flex items-center justify-between text-sm">
+        <span class="text-navy-900/75">Payment Method</span>
+        <span class="font-semibold text-navy-900">Cash on Delivery</span>
+      </div>
+      <div class="flex items-center justify-between text-base font-bold text-navy-900">
+        <span>Total Payable</span>
+        <span id="summary-total">Rs. 0</span>
+      </div>
+    </div>
+
+    <FormField
+      id="customer-name"
+      name="customerName"
+      label="Full Name "
+      required
+      autocomplete="name"
+      placeholder="Dr. Ayesha Khan"
+    />
+    <FormField
+      id="customer-phone"
+      name="customerPhone"
+      label="Phone Number "
+      hint="(Optional, for courier)"
+      type="tel"
+      autocomplete="tel"
+      placeholder="03XX-XXXXXXX"
+    />
+    <FormField
+      id="delivery-address"
+      name="deliveryAddress"
+      label="Delivery Address "
+      required
+      rows={3}
+      autocomplete="street-address"
+      placeholder="House / Ward / Hospital, Street, Sector, City"
+    />
+    <FormField
+      id="order-notes"
+      name="orderNotes"
+      label="Order Notes "
+      hint="(Optional)"
+      placeholder="Preferred delivery timing or gate instructions"
+    />
+
+    <!-- Inline Form Error Banner -->
+    <div
+      id="form-error-box"
+      class="hidden rounded-xl border-2 border-navy-900 bg-navy-900/5 px-4 py-3 text-xs font-semibold text-navy-900"
+      role="alert"
+    ></div>
+
+    <button
+      type="submit"
+      id="place-order-btn"
+      class="w-full py-3.5 px-5 rounded-full bg-navy-900 text-white font-semibold text-sm hover:bg-navy-700 active:bg-navy-950 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+    >
+      Place Order
+    </button>
+  </div>
+</form>

@@ -1,0 +1,25 @@
+---
+/**
+ * − / value / + stepper. Behaviour is wired up by the page script using
+ * `${idPrefix}-dec`, `${idPrefix}-val` and `${idPrefix}-inc`.
+ */
+interface Props {
+  idPrefix?: string;
+  initial?: number;
+}
+
+const { idPrefix = 'detail-qty', initial = 1 } = Astro.props;
+const btnClass = 'w-9 h-9 bg-white text-navy-900 hover:bg-navy-900/5 font-bold text-sm cursor-pointer';
+---
+
+<div class="inline-flex items-center rounded-full border border-navy-900/25 overflow-hidden">
+  <button type="button" id={`${idPrefix}-dec`} class={btnClass} aria-label="Decrease quantity">
+    &minus;
+  </button>
+  <span id={`${idPrefix}-val`} class="w-9 text-center text-xs font-bold text-navy-900">
+    {initial}
+  </span>
+  <button type="button" id={`${idPrefix}-inc`} class={btnClass} aria-label="Increase quantity">
+    +
+  </button>
+</div>

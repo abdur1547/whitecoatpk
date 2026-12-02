@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  /** Optional id for the badge wrapper (used by client scripts to toggle it). */
+  id?: string;
+  /** Optional id for the label text (used by client scripts to update it). */
+  labelId?: string;
+  hidden?: boolean;
+}
+
+const { label, id, labelId, hidden = false } = Astro.props;
+---
+
+<span
+  id={id}
+  class={`inline-flex h-6 items-center gap-1.5 rounded-full bg-navy-900 px-3 text-[10px] font-medium tracking-[0.2px] text-white ${
+    hidden ? 'hidden' : ''
+  }`}
+>
+  <Icon name="tag" class="w-3 h-3 shrink-0" />
+  <span id={labelId}>{label}</span>
+</span>

@@ -1,0 +1,26 @@
+---
+import { formatPKR } from '../../lib/format';
+
+interface Props {
+  effectivePrice: number;
+  originalPrice: number;
+  isOnSale: boolean;
+}
+
+const { effectivePrice, originalPrice, isOnSale } = Astro.props;
+---
+
+{isOnSale ? (
+  <div class="flex items-center justify-end gap-2">
+    <span class="text-[15px] font-semibold tracking-[0.2px] text-navy-900">
+      {formatPKR(effectivePrice)}
+    </span>
+    <span class="text-[13px] text-navy-900/50 line-through">
+      {formatPKR(originalPrice)}
+    </span>
+  </div>
+) : (
+  <span class="text-[15px] font-semibold tracking-[0.2px] text-navy-900">
+    {formatPKR(effectivePrice)}
+  </span>
+)}

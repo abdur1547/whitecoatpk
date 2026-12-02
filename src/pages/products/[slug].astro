@@ -1,12 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import {
-  PRODUCTS,
-  formatPKR,
-  getProductSlug,
-  resolveProductPricing,
-  type CoatProduct,
-} from '../../data/products';
+import ProductGallery from '../../components/product/ProductGallery.astro';
+import ProductPurchasePanel from '../../components/product/ProductPurchasePanel.astro';
+import FloatingCartPill from '../../components/ui/FloatingCartPill.astro';
+import { PRODUCTS, getProductSlug, type CoatProduct } from '../../data/products';
 
 export function getStaticPaths() {
   return PRODUCTS.map((product) => ({
@@ -21,10 +18,8 @@ interface Props {
 
 const { product } = Astro.props;
 const variants = product.variants ?? [];
-const hasVariants = variants.length > 0;
-const initialVariant = hasVariants ? variants[0] : null;
+const initialVariant = variants.length > 0 ? variants[0] : null;
 
-const initialPricing = resolveProductPricing(product, initialVariant);
 const initialSizes =
   initialVariant?.sizes && initialVariant.sizes.length > 0
     ? initialVariant.sizes
@@ -68,254 +63,31 @@ const clientProductData = JSON.stringify({
 
     <!-- Main 2-Column Layout: Left Picture Grid + Right Sticky Variant Sidebar -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-      <!-- Left: Grid of All Pictures -->
       <div class="lg:col-span-7 xl:col-span-8">
-        <div
-          id="product-pictures-grid"
-          class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4"
-        >
-          {initialPictures.map((pic, index) => (
-            <div class="relative overflow-hidden bg-navy-900/[0.04] aspect-[321/393]">
-              <img
-                src={pic}
-                alt={`${product.title} — view ${index + 1}`}
-                loading={index < 2 ? 'eager' : 'lazy'}
-                class="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-[1.03]"
-              />
-            </div>
-          ))}
-        </div>
+        <ProductGallery title={product.title} pictures={initialPictures} />
       </div>
 
-      <!-- Right: Sticky Sidebar to Pick Variants, Sizes & Add to Cart -->
-      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
-        <div class="rounded-2xl border border-navy-900/15 bg-white p-6 sm:p-7 space-y-6">
-          <!-- Header & Sale Badge -->
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span
-                id="detail-code-badge"
-                class="inline-flex items-center rounded-full border border-navy-900/20 px-3 py-1 text-[11px] font-semibold tracking-wider text-navy-900"
-              >
-                {initialCode}
-              </span>
-
-              <span
-                id="detail-sale-badge"
-                class={`inline-flex h-6 items-center gap-1.5 rounded-full bg-navy-900 px-3 text-[10px] font-medium tracking-[0.2px] text-white ${
-                  initialPricing.isOnSale ? '' : 'hidden'
-                }`}
-              >
-                <svg
-                  class="w-3 h-3 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-                  <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-                </svg>
-                <span id="detail-sale-label">{initialPricing.saleLabel}</span>
-              </span>
-            </div>
-
-            <h1 class="text-2xl sm:text-[28px] leading-tight font-normal tracking-[0.2px] text-navy-900">
-              {product.title}
-            </h1>
-
-            <!-- Price Display (Before & After Sale) -->
-            <div class="flex items-baseline gap-3 pt-0.5">
-              <span id="detail-effective-price" class="text-xl font-semibold text-navy-900">
-                {formatPKR(initialPricing.effectivePrice)}
-              </span>
-              <span
-                id="detail-original-price"
-                class={`text-sm text-navy-900/50 line-through ${
-                  initialPricing.isOnSale ? '' : 'hidden'
-                }`}
-              >
-                {formatPKR(initialPricing.originalPrice)}
-              </span>
-            </div>
-          </div>
-
-          <p class="text-sm leading-relaxed text-navy-900/75 border-t border-navy-900/10 pt-4">
-            {product.description}
-          </p>
-
-          <!-- Variant Picker (shown only when variants exist) -->
-          {hasVariants && (
-            <div class="space-y-2.5 pt-1">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold uppercase tracking-wider text-navy-900">
-                  Select Variant
-                </span>
-                <span id="detail-selected-variant-name" class="text-navy-900/70 font-medium">
-                  {initialVariant?.name}
-                </span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2" id="variant-options">
-                {variants.map((variant, idx) => {
-                  const vPricing = resolveProductPricing(product, variant);
-                  return (
-                    <button
-                      type="button"
-                      data-variant-id={variant.id}
-                      aria-pressed={idx === 0 ? 'true' : 'false'}
-                      class={`variant-btn flex items-center justify-between rounded-xl border px-4 py-3 text-left text-xs transition-colors cursor-pointer ${
-                        idx === 0
-                          ? 'bg-navy-900 text-white border-navy-900'
-                          : 'bg-white text-navy-900 border-navy-900/20 hover:border-navy-900'
-                      }`}
-                    >
-                      <div>
-                        <span class="block font-semibold">{variant.name}</span>
-                        <span class={`block text-[11px] mt-0.5 ${idx === 0 ? 'text-white/75' : 'text-navy-900/60'}`}>
-                          {variant.code}
-                        </span>
-                      </div>
-                      <span class="font-semibold whitespace-nowrap">
-                        {formatPKR(vPricing.effectivePrice)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <!-- Size Picker -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold uppercase tracking-wider text-navy-900">
-                Select Size
-              </span>
-              <span id="detail-selected-size-label" class="text-navy-900/70 font-medium">
-                {initialSizes[1] || initialSizes[0]}
-              </span>
-            </div>
-            <div id="detail-size-options" class="flex flex-wrap gap-2" role="radiogroup" aria-label="Select coat size">
-              {initialSizes.map((size, idx) => {
-                const isSelected = idx === 1 || initialSizes.length === 1;
-                return (
-                  <button
-                    type="button"
-                    data-size={size}
-                    aria-pressed={isSelected ? 'true' : 'false'}
-                    class={`detail-size-btn w-11 h-11 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-navy-900 text-white border-navy-900'
-                        : 'bg-white text-navy-900 border-navy-900/20 hover:border-navy-900'
-                    }`}
-                  >
-                    {size}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <!-- Quantity & Add to Cart -->
-          <div class="space-y-3 pt-2 border-t border-navy-900/10">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-navy-900">
-                Quantity
-              </span>
-              <div class="inline-flex items-center rounded-full border border-navy-900/25 overflow-hidden">
-                <button
-                  type="button"
-                  id="detail-qty-dec"
-                  class="w-9 h-9 bg-white text-navy-900 hover:bg-navy-900/5 font-bold text-sm cursor-pointer"
-                  aria-label="Decrease quantity"
-                >
-                  &minus;
-                </button>
-                <span id="detail-qty-val" class="w-9 text-center text-xs font-bold text-navy-900">
-                  1
-                </span>
-                <button
-                  type="button"
-                  id="detail-qty-inc"
-                  class="w-9 h-9 bg-white text-navy-900 hover:bg-navy-900/5 font-bold text-sm cursor-pointer"
-                  aria-label="Increase quantity"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              id="detail-add-to-cart"
-              class="w-full h-12 rounded-full bg-navy-900 text-white text-sm font-semibold tracking-[0.2px] hover:bg-navy-700 active:bg-navy-950 transition-colors cursor-pointer"
-            >
-              Add to Cart
-            </button>
-
-            <a
-              id="detail-go-to-cart"
-              href="/cart"
-              class="hidden w-full h-11 items-center justify-center rounded-full border border-navy-900 text-navy-900 text-sm font-semibold hover:bg-navy-900 hover:text-white transition-colors"
-            >
-              View Cart &amp; Checkout &rarr;
-            </a>
-
-            <p class="text-[11px] text-center text-navy-900/60 pt-1">
-              Cash on Delivery nationwide &bull; Product ID: {product.id.slice(0, 8)}...
-            </p>
-          </div>
-        </div>
-      </aside>
+      <ProductPurchasePanel
+        product={product}
+        variants={variants}
+        initialVariant={initialVariant}
+        initialSizes={initialSizes}
+        initialCode={initialCode}
+      />
     </div>
   </section>
 
-  <!-- Floating Cart Pill -->
-  <a
-    id="floating-cart-pill"
-    href="/cart"
-    class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 rounded-full bg-navy-900 px-5 py-3 text-white shadow-xl border border-white/20 hover:bg-navy-700 transition-colors"
-  >
-    <span class="text-xs font-medium tracking-wide" id="floating-cart-label">
-      Cart (0)
-    </span>
-    <span class="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy-900">
-      Checkout &rarr;
-    </span>
-  </a>
+  <FloatingCartPill />
 </BaseLayout>
 
 <script>
-  import { addToCart, getCartCount, formatPKR, CART_UPDATED_EVENT } from '../../lib/cart';
+  import { addToCart, formatPKR } from '../../lib/cart';
   import { resolveProductPricing, type CoatProduct, type ProductVariant } from '../../data/products';
 
   const root = document.getElementById('product-detail-root');
   const product: CoatProduct | null = root?.dataset.product
     ? JSON.parse(root.dataset.product)
     : null;
-
-  const floatingPill = document.getElementById('floating-cart-pill');
-  const floatingLabel = document.getElementById('floating-cart-label');
-
-  function syncFloatingCart() {
-    const count = getCartCount();
-    if (!floatingPill || !floatingLabel) return;
-    if (count > 0) {
-      floatingLabel.textContent = `${count} ${count === 1 ? 'Coat' : 'Coats'} in Cart`;
-      floatingPill.classList.remove('hidden');
-      floatingPill.classList.add('inline-flex');
-    } else {
-      floatingPill.classList.add('hidden');
-      floatingPill.classList.remove('inline-flex');
-    }
-  }
-
-  syncFloatingCart();
-  window.addEventListener(CART_UPDATED_EVENT, syncFloatingCart);
-  window.addEventListener('storage', syncFloatingCart);
 
   if (product) {
     const variants = product.variants || [];

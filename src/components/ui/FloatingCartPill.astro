@@ -1,0 +1,43 @@
+---
+/**
+ * Fixed "N Coats in Cart / Checkout" pill. Hidden while the cart is empty
+ * and kept in sync with the cart via CART_UPDATED_EVENT.
+ */
+---
+
+<a
+  id="floating-cart-pill"
+  href="/cart"
+  class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 rounded-full bg-navy-900 px-5 py-3 text-white shadow-xl border border-white/20 hover:bg-navy-700 transition-colors"
+>
+  <span class="text-xs font-medium tracking-wide" id="floating-cart-label">
+    Cart (0)
+  </span>
+  <span class="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-navy-900">
+    Checkout &rarr;
+  </span>
+</a>
+
+<script>
+  import { getCartCount, CART_UPDATED_EVENT } from '../../lib/cart';
+
+  const floatingPill = document.getElementById('floating-cart-pill');
+  const floatingLabel = document.getElementById('floating-cart-label');
+
+  function syncFloatingCart() {
+    const count = getCartCount();
+    if (!floatingPill || !floatingLabel) return;
+    if (count > 0) {
+      floatingLabel.textContent = `${count} ${count === 1 ? 'Coat' : 'Coats'} in Cart`;
+      floatingPill.classList.remove('hidden');
+      floatingPill.classList.add('inline-flex');
+    } else {
+      floatingPill.classList.add('hidden');
+      floatingPill.classList.remove('inline-flex');
+    }
+  }
+
+  syncFloatingCart();
+  window.addEventListener(CART_UPDATED_EVENT, syncFloatingCart);
+  window.addEventListener('storage', syncFloatingCart);
+</script>
