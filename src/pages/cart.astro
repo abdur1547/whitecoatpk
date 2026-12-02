@@ -87,7 +87,7 @@ const emailJsPublicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY || '';
     formatPKR,
     CART_UPDATED_EVENT,
   } from '../lib/cart';
-  import { sendAdminOrderEmail } from '../lib/orderEmail';
+  import { sendOrderEmails } from '../lib/orderEmail';
 
   const checkoutRoot = document.getElementById('checkout-root');
   const adminEmail = checkoutRoot?.dataset.adminEmail || '';
@@ -283,11 +283,13 @@ const emailJsPublicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY || '';
     }
 
     const nameInput = document.getElementById('customer-name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('customer-email') as HTMLInputElement | null;
     const phoneInput = document.getElementById('customer-phone') as HTMLInputElement | null;
     const addressInput = document.getElementById('delivery-address') as HTMLTextAreaElement | null;
     const notesInput = document.getElementById('order-notes') as HTMLInputElement | null;
 
     const customerName = nameInput?.value.trim() || '';
+    const customerEmail = emailInput?.value.trim() || '';
     const customerPhone = phoneInput?.value.trim() || '';
     const deliveryAddress = addressInput?.value.trim() || '';
     const orderNotes = notesInput?.value.trim() || '';
@@ -295,6 +297,12 @@ const emailJsPublicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY || '';
     if (!customerName) {
       showFormError('Please enter your full name.');
       nameInput?.focus();
+      return;
+    }
+
+    if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      showFormError('Please enter a valid email address for your order confirmation.');
+      emailInput?.focus();
       return;
     }
 
@@ -316,12 +324,13 @@ const emailJsPublicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY || '';
       submitBtn.textContent = 'Placing Order...';
     }
 
-    const dispatchResult = await sendAdminOrderEmail({
+    const emailResults = await sendOrderEmails({
       adminEmail,
       gmail: gmailCreds,
       emailJs: emailJsCreds,
       orderId,
       customerName,
+      customerEmail,
       customerPhone,
       deliveryAddress,
       orderNotes,
@@ -330,8 +339,11 @@ const emailJsPublicKey = import.meta.env.PUBLIC_EMAILJS_PUBLIC_KEY || '';
       placedAt,
     });
 
-    if (!dispatchResult.sent) {
-      console.warn('[WhiteCoat Order Email]', dispatchResult.error);
+    if (!emailResults.admin.sent) {
+      console.warn('[WhiteCoat Order Email: admin]', emailResults.admin.error);
+    }
+    if (!emailResults.customer.sent) {
+      console.warn('[WhiteCoat Order Email: customer]', emailResults.customer.error);
     }
 
     orderPlaced = true;
