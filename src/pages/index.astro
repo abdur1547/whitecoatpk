@@ -3,11 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroBanner from '../components/home/HeroBanner.astro';
 import ProductsSection from '../components/home/ProductsSection.astro';
 import FloatingCartPill from '../components/ui/FloatingCartPill.astro';
-import { PRODUCTS } from '../data/products';
 ---
 
 <BaseLayout title="whitecoat — Tailored Medical White Coats" transparentHeader={true}>
   <HeroBanner />
-  <ProductsSection products={PRODUCTS} />
+  <ProductsSection />
   <FloatingCartPill />
 </BaseLayout>

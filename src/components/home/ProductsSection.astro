@@ -1,21 +1,14 @@
 ---
-import type { CoatProduct } from '../../data/products';
-import ProductCard from '../product/ProductCard.astro';
-
-interface Props {
-  products: CoatProduct[];
-}
-
-const { products } = Astro.props;
-const isSingleProduct = products.length === 1;
+/**
+ * Products showcase. Products are loaded in the browser from the products CSV
+ * (see src/lib/productCatalog.ts) and rendered into `[data-products-grid]`.
+ */
 ---
 
-<!-- Products Showcase (driven by src/data/products.json) -->
-<section id="products" class="max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-24">
+<section id="products" class="max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-24" data-products-section>
   <div
-    class={`flex flex-col gap-4 pb-8 lg:pb-10 ${
-      isSingleProduct ? 'items-center text-center' : 'sm:flex-row sm:items-end justify-between'
-    }`}
+    data-products-header
+    class="flex flex-col gap-4 pb-8 lg:pb-10 sm:flex-row sm:items-end justify-between"
   >
     <div>
       <p class="text-[12px] font-medium uppercase tracking-[0.18em] text-navy-700">
@@ -27,13 +20,87 @@ const isSingleProduct = products.length === 1;
     </div>
   </div>
 
-  <div
-    class={
-      isSingleProduct
-        ? 'grid grid-cols-1 max-w-lg mx-auto gap-8'
-        : 'grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8'
-    }
-  >
-    {products.map((product) => <ProductCard product={product} />)}
+  <div data-products-grid class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8" aria-busy="true">
+    {[0, 1].map(() => (
+      <div class="flex flex-col gap-4 animate-pulse" aria-hidden="true">
+        <div class="w-full aspect-[321/393] bg-navy-900/[0.06]"></div>
+        <div class="h-4 w-2/3 rounded bg-navy-900/[0.08]"></div>
+        <div class="h-3 w-full rounded bg-navy-900/[0.06]"></div>
+      </div>
+    ))}
   </div>
+
+  <p data-products-error class="hidden text-center text-sm text-navy-900/70 py-10">
+    We couldn't load our products right now. Please refresh the page in a moment.
+  </p>
 </section>
+
+<script>
+  import { loadProducts } from '../../lib/productCatalog';
+  import { initProductCard, productCardHtml } from '../../lib/productCardRender';
+
+  const grid = document.querySelector<HTMLElement>('[data-products-grid]');
+  const header = document.querySelector<HTMLElement>('[data-products-header]');
+  const errorEl = document.querySelector<HTMLElement>('[data-products-error]');
+
+  async function render() {
+    if (!grid) return;
+    try {
+      const products = await loadProducts();
+
+      if (products.length === 1) {
+        grid.className = 'grid grid-cols-1 max-w-lg mx-auto gap-8';
+        header?.classList.remove('sm:flex-row', 'sm:items-end', 'justify-between');
+        header?.classList.add('items-center', 'text-center');
+      }
+
+      grid.innerHTML = products.map(productCardHtml).join('');
+      grid.querySelectorAll<HTMLElement>('[data-product-card]').forEach((card, idx) => {
+        initProductCard(card, products[idx]);
+      });
+      if (products.length === 0) {
+        grid.innerHTML =
+          '<p class="col-span-full text-center text-sm text-navy-900/70 py-10">New coats are coming soon.</p>';
+      }
+    } catch (err) {
+      console.error('[products]', err);
+      grid.classList.add('hidden');
+      errorEl?.classList.remove('hidden');
+    } finally {
+      grid.removeAttribute('aria-busy');
+    }
+  }
+
+  render();
+</script>
+
+<style is:global>
+  @keyframes nudge-right {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(3px); }
+  }
+
+  @keyframes nudge-left {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(-3px); }
+  }
+
+  [data-carousel]:not([data-interacted='true']) .carousel-nudge-right svg {
+    animation: nudge-right 1.6s ease-in-out 2;
+  }
+
+  [data-carousel]:not([data-interacted='true']) .carousel-nudge-left svg {
+    animation: nudge-left 1.6s ease-in-out 2;
+  }
+
+  [data-carousel]:hover .carousel-nav-btn {
+    box-shadow: 0 8px 20px -4px rgb(7 23 48 / 0.25);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-carousel]:not([data-interacted='true']) .carousel-nudge-right svg,
+    [data-carousel]:not([data-interacted='true']) .carousel-nudge-left svg {
+      animation: none;
+    }
+  }
+</style>
