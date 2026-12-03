@@ -4,20 +4,19 @@
  * Source: `PUBLIC_PRODUCTS_CSV_URL` env var. It must be a URL the browser is
  * allowed to read from another site (CORS), e.g. a Google Sheet published with
  * File → Share → Publish to web → CSV. Plain Google Drive file links are blocked
- * by the browser. When the variable is empty, the bundled
- * `src/data/products_.csv` is used instead.
+ * by the browser. There is no local fallback: without this variable the
+ * site shows its "couldn't load products" message.
  *
  * CSV columns (header row required, order does not matter):
  *   id, code, parent_code, slug, title, description, sizes, price,
  *   sale_price, sale_label, sale_enabled, pictures
  *
  * - `sizes` and `pictures` hold several values separated by `|`.
- * - `pictures` may be local paths (/images/...) or Google Drive share links.
+ * - `pictures` are full image URLs; Google Drive share links are converted.
  * - A row whose `parent_code` is set is a variant of the product with that
  *   `code`; its `title` is used as the variant name, and empty sizes/pictures/
  *   price fall back to the parent product.
  */
-import localCsv from '../data/products_.csv?raw';
 import { parseCsvRecords } from './csv';
 import { toCsvDownloadUrl, toImageUrl } from './googleDrive';
 import { getProductSlug, type CoatProduct, type ProductSale, type ProductVariant } from '../data/products';
@@ -25,7 +24,9 @@ import { getProductSlug, type CoatProduct, type ProductSale, type ProductVariant
 const CSV_URL = (import.meta.env.PUBLIC_PRODUCTS_CSV_URL ?? '').trim();
 
 async function loadCsvText(): Promise<string> {
-  if (!CSV_URL) return localCsv;
+  if (!CSV_URL) {
+    throw new Error('PUBLIC_PRODUCTS_CSV_URL is not set, so there is no product catalog to load.');
+  }
 
   const downloadUrl = toCsvDownloadUrl(CSV_URL);
   let response: Response;
