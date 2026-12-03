@@ -1,5 +1,3 @@
-import rawProducts from './products.json';
-
 export type CoatSize = string;
 
 export interface ProductSale {
@@ -37,14 +35,12 @@ export const HERO_MEDIA = {
   alt: 'Medical professionals wearing tailored clinical apparel',
 };
 
-export const PRODUCTS: CoatProduct[] = rawProducts as CoatProduct[];
-
 export function getProductSlug(product: CoatProduct): string {
   return product.slug?.trim() || product.code.toLowerCase();
 }
 
 export function getProductHref(product: CoatProduct): string {
-  return `/products/${getProductSlug(product)}`;
+  return `/product/?slug=${encodeURIComponent(getProductSlug(product))}`;
 }
 
 export function getEffectivePricing(

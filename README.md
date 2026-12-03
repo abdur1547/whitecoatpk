@@ -2,82 +2,48 @@
 
 Static Astro + Tailwind CSS storefront for medical coats with Cash on Delivery (COD) checkout and zero backend.
 
-## Product Catalog JSON (`src/data/products.json`)
+## Product Catalog (Google Sheet → CSV)
 
-All products are managed statically in [`src/data/products.json`](src/data/products.json) so you can add, edit, or toggle sales without changing any page or component code. Product images live inside `public/images/products/` and are referenced by path (e.g., `/images/products/apex-1.jpg`).
+Products are not stored in this repository. The site reads them **in the browser on every page load** from a CSV whose link is set in `PUBLIC_PRODUCTS_CSV_URL`, so editing the sheet updates the site without a rebuild (Google caches the published file for about 5 minutes).
 
-### JSON Shape & Field Reference
+### Setting up the sheet
 
-Each entry in the root JSON array follows this structure:
+1. Create a Google Sheet whose first row is the column headers below.
+2. **File → Share → Publish to web**, pick the products sheet and **Comma-separated values (.csv)**, then **Publish**.
+3. Put the link it gives you in `.env` (and in your hosting provider's environment variables):
+   ```env
+   PUBLIC_PRODUCTS_CSV_URL=https://docs.google.com/spreadsheets/d/e/<ID>/pub?gid=0&single=true&output=csv
+   ```
 
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | `string` (UUID v4) | Yes | Unique UUID for the product (sent in order emails). |
-| `code` | `string` | Yes | Readable unique product code/SKU (e.g., `WC-APEX-37`), displayed on cards/details and sent in order emails. |
-| `slug` | `string` | Optional | URL path segment for `/products/<slug>`. Falls back to lowercased `code` if omitted. |
-| `title` | `string` | Yes | Product display name. |
-| `description` | `string` | Yes | Product description shown on cards and the details page. |
-| `sizes` | `string[]` | Yes | Available sizes, e.g. `["S", "M", "L", "XL"]`. |
-| `price` | `number` | Yes | Regular unit price (before sale) in PKR. |
-| `sale` | `object \| null` | Optional | When provided with `enabled !== false` and `price < product.price`, renders a sale icon badge on cards/details and shows both before-sale and after-sale prices. |
-| `sale.enabled` | `boolean` | Optional | Defaults to `true` if `sale` object is provided. Set `false` (or `sale: null`) to disable. |
-| `sale.price` | `number` | Yes (when `sale` set) | Discounted after-sale price in PKR. |
-| `sale.label` | `string` | Optional | Badge text next to the sale icon (defaults to `"Sale"`). |
-| `pictures` | `string[]` | Yes | Array of image paths under `public/`, e.g. `["/images/products/apex-1.jpg", ...]`. Card shows `pictures[0]` (and `pictures[1]` on hover); the details page displays all pictures in a grid. |
-| `variants` | `Variant[]` | Optional | Optional array of variant options rendered in the product details sidebar. Omit or set `[]` if the product has no variants. |
+A plain Google Drive file link does not work: browsers are not allowed to read Drive files from another website. If the link is missing or cannot be read, the home page shows a "couldn't load products" message.
 
-#### Optional `variants[]` Item Shape
+### Columns
 
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | `string` (UUID v4) | Yes | Unique UUID for the variant (sent in order emails). |
-| `code` | `string` | Yes | Readable unique variant code (e.g., `WC-APEX-37-CLN`), sent in order emails instead of the base product code when selected. |
-| `name` | `string` | Yes | Variant label shown in the details sidebar and cart (e.g., `"Classic Cotton-Twill"`). |
-| `price` | `number` | Optional | Overrides product `price` when this variant is selected. |
-| `sale` | `object \| null` | Optional | Overrides product `sale` when this variant is selected. |
-| `sizes` | `string[]` | Optional | Overrides product `sizes` when this variant is selected. |
-| `pictures` | `string[]` | Optional | Overrides the details page photo grid when this variant is selected. |
+| Column | Required | Description |
+| :--- | :--- | :--- |
+| `id` | Yes | Unique ID for the product (sent in order emails). Falls back to `code` if empty. |
+| `code` | Yes | Readable unique product code/SKU (e.g. `WC-APEX-37`), shown on cards and sent in order emails. |
+| `parent_code` | Optional | Leave empty for a product. Set it to a product's `code` to make this row a **variant** of that product. |
+| `slug` | Optional | Product page address: `/product/?slug=<slug>`. Falls back to the lowercased `code`. Must be unique. |
+| `title` | Yes | Product name (for a variant row: the variant name, e.g. `Classic Cotton-Twill`). |
+| `description` | Yes | Shown on cards and the product page. |
+| `sizes` | Yes | Sizes separated by `\|`, e.g. `S\|M\|L\|XL`. |
+| `price` | Yes | Regular unit price in PKR. |
+| `sale_price` | Optional | Discounted price in PKR. Shown as a sale when it is lower than `price`. |
+| `sale_label` | Optional | Badge text (defaults to `Sale`). |
+| `sale_enabled` | Optional | `false` turns the sale off without deleting `sale_price`. |
+| `pictures` | Yes | Image URLs separated by `\|`. Google Drive share links are converted automatically; each file must be shared as "Anyone with the link". |
 
-### Example `src/data/products.json` Entry
+For a variant row, empty `price`, `sizes` and `pictures` fall back to the parent product's values.
 
-```json
-[
-  {
-    "id": "c7b3a91e-4d28-4f5a-9b1e-100000000001",
-    "code": "WC-APEX-37",
-    "slug": "apex-37-tailored-white-coat",
-    "title": "Apex 37\" Tailored White Coat",
-    "description": "Structured full-length clinical white coat...",
-    "sizes": ["S", "M", "L", "XL"],
-    "price": 5400,
-    "sale": {
-      "enabled": true,
-      "price": 4800,
-      "label": "Sale"
-    },
-    "pictures": [
-      "/images/products/apex-1.jpg",
-      "/images/products/apex-2.jpg",
-      "/images/products/apex-3.jpg",
-      "/images/products/apex-4.jpg"
-    ],
-    "variants": [
-      {
-        "id": "c7b3a91e-4d28-4f5a-9b1e-100000000101",
-        "code": "WC-APEX-37-CLN",
-        "name": "Classic Cotton-Twill",
-        "price": 5400,
-        "sale": { "enabled": true, "price": 4800, "label": "Sale" },
-        "sizes": ["S", "M", "L", "XL"],
-        "pictures": [
-          "/images/products/apex-1.jpg",
-          "/images/products/apex-2.jpg"
-        ]
-      }
-    ]
-  }
-]
-```
+> Google Drive rate-limits images loaded by other websites, so some pictures may occasionally fail to show. An image host (e.g. Cloudinary, ImageKit) is more reliable.
+
+### Example
+
+| id | code | parent_code | slug | title | description | sizes | price | sale_price | sale_label | sale_enabled | pictures |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| c7b3…0001 | WC-APEX-37 | | apex-37-white-coat | Apex 37" White Coat | Structured full-length… | S\|M\|L\|XL | 5400 | 4800 | Sale | | https://…/1.jpg\|https://…/2.jpg |
+| c7b3…0101 | WC-APEX-37-CLN | WC-APEX-37 | | Classic Cotton-Twill | | | 5400 | | | | |
 
 ---
 
@@ -91,6 +57,7 @@ PUBLIC_GMAIL_USER=sender@gmail.com
 PUBLIC_GMAIL_CLIENT_ID=your-client-id.apps.googleusercontent.com
 PUBLIC_GMAIL_CLIENT_SECRET=your-client-secret
 PUBLIC_GMAIL_REFRESH_TOKEN=your-refresh-token
+PUBLIC_PRODUCTS_CSV_URL=https://docs.google.com/spreadsheets/d/e/<ID>/pub?gid=0&single=true&output=csv
 ```
 
 > Because Astro outputs a fully static site (`output: 'static'`), `PUBLIC_*` variables are embedded at build time. Whenever you update `.env`, restart `npm run dev` or re-run `npm run build`.
